@@ -53,9 +53,35 @@ let
   flashNextShard1 = "${flashNextDir}/UD-Q4_K_XL/Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf";
   flashNextMtp = "${flashNextDir}/MTP/mtp-Qwen3.8-Flash-Next-shared-Q8_0.gguf";
   qImageLrDir = "${gufoModelsDir}/qwen-image-2.1-lr";
-  gufo = inputs.gufo.packages.x86_64-linux.default;
+  gufo = inputs.gufo.lib.${pkgs.stdenv.hostPlatform.system}.withExtensionModules {
+    extensions = [
+      inputs.gufo-ext-gemma4
+      (pkgs.applyPatches {
+        name = "strycast-qwen35moe-gufo-extension-api03";
+        src = inputs.gufo-ext-strycast;
+        patches = [ ./patches/strycast-extension-api-0.3.patch ];
+      })
+    ];
+  };
   gufoServedName = "qwen3.8-flash-next";
   gufoCacheDir = "/var/lib/gufo/cache";
+
+  gufoTextPresets = {
+    ornith-og = {
+      displayName = "Ornith-OG";
+      provider = "strycast_qwen35moe";
+      port = 8733;
+      model = "${llamaModelsDir}/ornith-og/Ornith-1.5-35B-A3B-CRACK-Q6_K.gguf";
+      mtpModel = "${llamaModelsDir}/ornith-og/Ornith-1.5-35B-A3B-CRACK-Q6_K.gguf";
+    };
+    ws = {
+      displayName = "Ws";
+      provider = "gemma4";
+      port = 8734;
+      model = "${llamaModelsDir}/ws/model-Q8_0.gguf";
+    };
+  };
+  gufoTextPresetNames = builtins.attrNames gufoTextPresets;
 
   qwenImageEnabled = false;
 
@@ -188,41 +214,6 @@ let
       };
     };
 
-    ornith-og = {
-      displayName = "Ornith-OG";
-      port = 11445;
-      args = {
-        model = "${llamaModelsDir}/ornith-og/Ornith-1.5-35B-A3B-CRACK-Q6_K.gguf";
-        mmproj = "${llamaModelsDir}/ornith-og/mmproj-Ornith-1.5-35B-A3B-f16.gguf";
-        "batch-size" = 2048;
-        "ubatch-size" = 2048;
-        temp = 0.6;
-        "top-k" = 20;
-        "top-p" = 0.95;
-        "min-p" = 0.0;
-        "presence-penalty" = 0.0;
-        "repeat-penalty" = 1.0;
-        "ctx-size" = 262144;
-        "spec-type" = "draft-mtp";
-        "spec-draft-n-max" = 3;
-        "image-min-tokens" = 1024;
-      };
-    };
-
-    ws = {
-      displayName = "Ws";
-      port = 11448;
-      args = {
-        model = "${llamaModelsDir}/ws/model-Q8_0.gguf";
-        "ctx-size" = 262144;
-        "batch-size" = 2048;
-        "ubatch-size" = 2048;
-        temp = 1.0;
-        "top-k" = 64;
-        "top-p" = 0.92;
-      };
-    };
-
     "ornith-1.5-35b" = {
       displayName = "Ornith-1.5-35B";
       port = 11446;
@@ -247,7 +238,7 @@ let
 
   llamacppPresetNames = builtins.attrNames llamacppPresets;
 
-  llamacppMeasured = {
+  swapRowMeasured = {
     "deepseek-ocr" = { gib = 5.14; loadSec = 4; };
     "ori" = { gib = 28.42; loadSec = 27; };
     "qwen3.6" = { gib = 29.08; loadSec = 12; };
@@ -271,7 +262,7 @@ let
 
   poolCombinations = { budget, roster, maxMembers ? null }:
     let
-      gib = s: builtins.foldl' (t: n: t + llamacppMeasured.${n}.gib) 0.0 s;
+      gib = s: builtins.foldl' (t: n: t + swapRowMeasured.${n}.gib) 0.0 s;
       subsets = builtins.foldl' (acc: n: acc ++ map (s: s ++ [ n ]) acc) [ [ ] ] roster;
       fits = builtins.filter (
         s:
@@ -292,7 +283,7 @@ let
 
   llamacppResidencySets = poolCombinations {
     budget = llamacppCoResidentBudgetGiB;
-    roster = llamacppPresetNames;
+    roster = llamacppPresetNames ++ gufoTextPresetNames;
   };
 
   comfyuiResidencySets =
@@ -327,8 +318,8 @@ let
 
   llamacppMatrixEvictCosts = builtins.listToAttrs (map (n: {
     name = n;
-    value = if n == gufoServedName then 200 else llamacppMeasured.${n}.loadSec;
-  }) (llamacppPresetNames ++ [ comfyuiModelId gufoServedName ]
+    value = if n == gufoServedName then 200 else swapRowMeasured.${n}.loadSec;
+  }) (llamacppPresetNames ++ gufoTextPresetNames ++ [ comfyuiModelId gufoServedName ]
     ++ lib.optionals qwenImageEnabled [ "qwen-image-2.1" ]));
 
   llamacppUnit = name: "llama-cpp-${name}.service";
@@ -487,6 +478,61 @@ let
       // (lib.optionalAttrs llamacppPerInstance instanceUnits);
   };
 
+  gufoTextUnitsModule = { ... }: {
+    systemd.services = builtins.listToAttrs (map (n: {
+      name = "gufo-${n}";
+      value = {
+        description = "gufo: ${gufoTextPresets.${n}.displayName} (${gufoTextPresets.${n}.provider})";
+        after = [ "network-online.target" ];
+        wants = [ "network-online.target" ];
+        startLimitIntervalSec = 300;
+        startLimitBurst = 3;
+        unitConfig.ConditionPathExists = gufoTextPresets.${n}.model;
+        serviceConfig = {
+          Type = "simple";
+          User = "gufo";
+          Group = "gufo";
+          ExecStart = toString (
+            [
+              "${gufo}/bin/gufo"
+              "serve"
+              "llm"
+              "--host"
+              "127.0.0.1"
+              "--port"
+              (toString gufoTextPresets.${n}.port)
+              "--model"
+              gufoTextPresets.${n}.model
+              "--served-model-name"
+              n
+              "--sessions"
+              "2"
+            ]
+            ++ lib.optionals (gufoTextPresets.${n} ? mtpModel) [
+              "--speculative"
+              "mtp"
+              "--mtp-model"
+              gufoTextPresets.${n}.mtpModel
+            ]
+          );
+          KillSignal = "SIGTERM";
+          TimeoutStopSec = 120;
+          Restart = "on-failure";
+          RestartSec = 5;
+          LimitMEMLOCK = "infinity";
+          NoNewPrivileges = true;
+          PrivateTmp = true;
+          IPAddressAllow = [
+            "127.0.0.0/8"
+            "::1/128"
+          ];
+          IPAddressDeny = "any";
+        };
+        wantedBy = [ ];
+      };
+    }) gufoTextPresetNames);
+  };
+
 in
 
 {
@@ -494,6 +540,7 @@ in
     ./hardware-config.nix
     sys_dir
     llamacppUnitsModule
+    gufoTextUnitsModule
   ];
 
 
@@ -776,6 +823,16 @@ in
           name = n;
           value = presetRow n llamacppPresets.${n};
         }) llamacppPresetNames)
+        // builtins.listToAttrs (map (n: {
+          name = n;
+          value = {
+            name = gufoTextPresets.${n}.displayName;
+            cmd = swapUnitHolder "gufo-${n}.service";
+            proxy = "http://127.0.0.1:${toString gufoTextPresets.${n}.port}";
+            checkEndpoint = "/health";
+            ttl = llamacppRowTtl;
+          };
+        }) gufoTextPresetNames)
         // {
           "${comfyuiModelId}" = {
             name = "ComfyUI";
@@ -818,7 +875,7 @@ in
               # all members may run at once
               swap = false;
               exclusive = true;
-              members = llamacppPresetNames ++ [ comfyuiModelId ]
+              members = llamacppPresetNames ++ gufoTextPresetNames ++ [ comfyuiModelId ]
               ++ lib.optionals qwenImageEnabled [ "qwen-image-2.1" ];
             };
           };
@@ -983,7 +1040,11 @@ in
             addr = "127.0.0.1:${toString gufoLlmPort}";
             labels = { service = "gufo-llm.service"; };
           }
-        ];
+        ]
+        ++ map (n: {
+          addr = "127.0.0.1:${toString gufoTextPresets.${n}.port}";
+          labels = { service = "gufo-${n}.service"; };
+        }) gufoTextPresetNames;
         scrapeInterval = "5s";
         scrapeTimeout = "4s";
       }
