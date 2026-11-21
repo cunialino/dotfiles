@@ -214,7 +214,6 @@ in
               {
                 id = "ornith-og";
                 contextWindow = 262144;
-                input = [ "text" "image" ];
               }
               {
                 id = "ori";
