@@ -1,0 +1,20 @@
+Upstream: https://github.com/slimsami/strycast-qwen35moe-gufo-extension (main f9ec8b0)
+
+Gufo matches the *minor* of an extension's api_version floor against the host's,
+so the shipped ">= 0.2.21" is refused by gufo 0.35 (extension API 0.3.27) before
+anything compiles. The 0.3 series has exactly one breaking change -- a required
+TextSchedulingProfile -- and this tree already declares one for both runners
+(q35/model/runner.cpp, q35/fnext/runner.cpp), so the floor is the only edit
+needed to build it.
+
+--- a/extension.json
++++ b/extension.json
+@@ -2,7 +2,7 @@
+   "schema": 1,
+   "name": "strycast_qwen35moe",
+   "version": "0.1.0",
+-  "api_version": ">= 0.2.21",
++  "api_version": ">= 0.3.0",
+   "entry": "strycast_qwen35moe_register",
+   "registration_target": "strycast_q35",
+   "depends": [],

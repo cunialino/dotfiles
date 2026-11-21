@@ -34,6 +34,14 @@
     # ROCm dependency it needs is already on cache.nixos.org -- so it does not put
     # a torch-shaped compile between us and a working system.
     gufo.url = "github:gufo-org/gufo";
+    gufo-ext-gemma4 = {
+      url = "github:franzmoca/gemma4-gufo-extension/8dcfdbb8fe75cc98e4f44cf739bbb3b49ea41207";
+      flake = false;
+    };
+    gufo-ext-strycast = {
+      url = "github:slimsami/strycast-qwen35moe-gufo-extension/f9ec8b087f195f7aa7d2eaac647c9ec8fdd8a27c";
+      flake = false;
+    };
     home-manager = {
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";

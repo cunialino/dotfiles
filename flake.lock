@@ -96,6 +96,40 @@
         "type": "github"
       }
     },
+    "gufo-ext-gemma4": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1794932075,
+        "narHash": "sha256-RWhZf1ZDFpSpPvmNdRR8XsW4vnEmqsipXI6VyXxlCYE=",
+        "owner": "franzmoca",
+        "repo": "gemma4-gufo-extension",
+        "rev": "8dcfdbb8fe75cc98e4f44cf739bbb3b49ea41207",
+        "type": "github"
+      },
+      "original": {
+        "owner": "franzmoca",
+        "repo": "gemma4-gufo-extension",
+        "rev": "8dcfdbb8fe75cc98e4f44cf739bbb3b49ea41207",
+        "type": "github"
+      }
+    },
+    "gufo-ext-strycast": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1794750780,
+        "narHash": "sha256-4XBWlGp3eib79tF2+Y/XCMZBlLUx3aU1xck18ZcPoco=",
+        "owner": "slimsami",
+        "repo": "strycast-qwen35moe-gufo-extension",
+        "rev": "f9ec8b087f195f7aa7d2eaac647c9ec8fdd8a27c",
+        "type": "github"
+      },
+      "original": {
+        "owner": "slimsami",
+        "repo": "strycast-qwen35moe-gufo-extension",
+        "rev": "f9ec8b087f195f7aa7d2eaac647c9ec8fdd8a27c",
+        "type": "github"
+      }
+    },
     "home-manager": {
       "inputs": {
         "nixpkgs": [
@@ -321,6 +355,8 @@
       "inputs": {
         "catppuccin": "catppuccin",
         "gufo": "gufo",
+        "gufo-ext-gemma4": "gufo-ext-gemma4",
+        "gufo-ext-strycast": "gufo-ext-strycast",
         "home-manager": "home-manager",
         "llama-cpp": "llama-cpp",
         "myai": "myai",
