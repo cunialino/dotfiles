@@ -242,9 +242,9 @@ let
     "deepseek-ocr" = { gib = 5.14; loadSec = 4; };
     "ori" = { gib = 28.42; loadSec = 27; };
     "qwen3.6" = { gib = 29.08; loadSec = 12; };
-    "ornith-og" = { gib = 35.12; loadSec = 14; };
+    "ornith-og" = { gib = 48.0; loadSec = 9; };
     "ornith-1.5-35b" = { gib = 36.45; loadSec = 15; };
-    ws = { gib = 32.62; loadSec = 20; };
+    ws = { gib = 37.0; loadSec = 10; };
     "lk" = { gib = 41.60; loadSec = 13; };
     "tt" = { gib = 37.8; loadSec = 12; };
 
