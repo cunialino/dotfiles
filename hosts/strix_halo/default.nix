@@ -74,6 +74,14 @@ let
       model = "${llamaModelsDir}/ornith-og/Ornith-1.5-35B-A3B-CRACK-Q6_K.gguf";
       mtpModel = "${llamaModelsDir}/ornith-og/Ornith-1.5-35B-A3B-CRACK-Q6_K.gguf";
     };
+    inkling-2-mini = {
+      displayName = "Inkling 2 Mini";
+      provider = "inkling2";
+      port = 8735;
+      model = "${llamaModelsDir}/inkling-2-mini/Inkling-2-Mini-UD-Q4_K_XL.gguf";
+      mmproj = "${llamaModelsDir}/inkling-2-mini/mmproj-Inkling-2-Mini-Q8_0.gguf";
+      context = 262144;
+    };
   };
   gufoTextPresetNames = builtins.attrNames gufoTextPresets;
 
@@ -253,6 +261,7 @@ let
     "ornith-og" = { gib = 48.0; loadSec = 9; };
     "ornith-1.5-35b" = { gib = 36.45; loadSec = 15; };
     ws = { gib = 32.62; loadSec = 20; };
+    "inkling-2-mini" = { gib = 25.0; loadSec = 6; };
     "lk" = { gib = 41.60; loadSec = 13; };
     "tt" = { gib = 37.8; loadSec = 12; };
 
@@ -516,11 +525,19 @@ let
               "--sessions"
               "2"
             ]
+            ++ lib.optionals (gufoTextPresets.${n} ? context) [
+              "--context"
+              (toString gufoTextPresets.${n}.context)
+            ]
             ++ lib.optionals (gufoTextPresets.${n} ? mtpModel) [
               "--speculative"
               "mtp"
               "--mtp-model"
               gufoTextPresets.${n}.mtpModel
+            ]
+            ++ lib.optionals (gufoTextPresets.${n} ? mmproj) [
+              "--mmproj"
+              gufoTextPresets.${n}.mmproj
             ]
           );
           KillSignal = "SIGTERM";

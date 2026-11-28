@@ -199,6 +199,11 @@ in
                 # rather than polite; the agent model is the only one that writes files.
                 maxTokens = 32768;
               }
+              {
+                id = "inkling-2-mini";
+                contextWindow = 262144;
+                input = [ "text" "image" ];
+              }
 
               # llama.cpp router presets (port 11435 behind the swap)
               {
