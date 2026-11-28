@@ -239,7 +239,7 @@ let
   comfyuiResidencySets =
     builtins.filter (s: builtins.elem comfyuiModelId s) (poolCombinations {
       budget = comfyuiCoResidentBudgetGiB;
-      roster = [ comfyuiModelId ] ++ llamacppPresetNames;
+      roster = [ comfyuiModelId ] ++ llamacppPresetNames ++ [ "inkling-2-mini" ];
       maxMembers = comfyuiMaxPeers + 1;
     });
 
