@@ -148,48 +148,6 @@ let
   };
 
   llamacppPresets = {
-    "qwen3.6" = {
-      displayName = "Qwen3.6";
-      port = 11441;
-      args = {
-        model = "${llamaModelsDir}/qwen3.6-35b-a3b/Qwen3.6-35B-A3B-UD-Q4_K_XL.gguf";
-        mmproj = "${llamaModelsDir}/qwen3.6-35b-a3b/mmproj-F16.gguf";
-        "batch-size" = 2048;
-        "ubatch-size" = 2048;
-        temp = 0.6;
-        "top-k" = 20;
-        "top-p" = 0.95;
-        "min-p" = 0;
-        "presence-penalty" = 0.0;
-        "repeat-penalty" = 1.0;
-        "ctx-size" = 262144;
-        "spec-type" = "draft-mtp";
-        "spec-draft-n-max" = 3;
-      };
-    };
-
-    ori = {
-      displayName = "Ori";
-      port = 11442;
-      args = {
-        model = "${llamaModelsDir}/orion/TheDrummer_Orion-26B-A4B-v1-Q6_K_L.gguf";
-        mmproj = "${llamaModelsDir}/orion/mmproj-TheDrummer_Orion-26B-A4B-v1-f16.gguf";
-        "ctx-size" = 262144;
-        "batch-size" = 2048;
-        "ubatch-size" = 2048;
-      };
-    };
-
-    lk = {
-      displayName = "Lk";
-      port = 11443;
-      args = {
-        model = "${llamaModelsDir}/gemma4-31B-loki/Gemma-4-31B-Loki-Scotoma-V2.0-Swa-4096.Q5_K_M.gguf";
-        mmproj = "${llamaModelsDir}/gemma4-31B-loki/Gemma-4-31B-Loki-Scotoma-V2.0-Swa-4096.mmproj-f16.gguf";
-        "ctx-size" = 262144;
-      };
-    };
-
     tt = {
       displayName = "Tt";
       port = 11447;
@@ -229,40 +187,15 @@ let
         "top-p" = 0.92;
       };
     };
-
-    "ornith-1.5-35b" = {
-      displayName = "Ornith-1.5-35B";
-      port = 11446;
-      args = {
-        model = "${llamaModelsDir}/ornith-1.5-35b-a3b/Ornith-1.5-35B-A3B-Q6_K_L.gguf";
-        mmproj = "${llamaModelsDir}/ornith-1.5-35b-a3b/mmproj-Ornith-1.5-35B-A3B-f16.gguf";
-        "batch-size" = 2048;
-        "ubatch-size" = 2048;
-        temp = 0.6;
-        "top-k" = 20;
-        "top-p" = 0.95;
-        "min-p" = 0.0;
-        "presence-penalty" = 0.0;
-        "repeat-penalty" = 1.0;
-        "ctx-size" = 262144;
-        "spec-type" = "draft-mtp";
-        "spec-draft-n-max" = 3;
-        "image-min-tokens" = 1024;
-      };
-    };
   };
 
   llamacppPresetNames = builtins.attrNames llamacppPresets;
 
   swapRowMeasured = {
     "deepseek-ocr" = { gib = 5.14; loadSec = 4; };
-    "ori" = { gib = 28.42; loadSec = 27; };
-    "qwen3.6" = { gib = 29.08; loadSec = 12; };
     "ornith-og" = { gib = 48.0; loadSec = 9; };
-    "ornith-1.5-35b" = { gib = 36.45; loadSec = 15; };
     ws = { gib = 32.62; loadSec = 20; };
     "inkling-2-mini" = { gib = 25.0; loadSec = 6; };
-    "lk" = { gib = 41.60; loadSec = 13; };
     "tt" = { gib = 37.8; loadSec = 12; };
 
     "${gufoServedName}" = { gib = 96.17; loadSec = 61; };

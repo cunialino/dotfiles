@@ -207,31 +207,8 @@ in
 
               # llama.cpp router presets (port 11435 behind the swap)
               {
-                id = "qwen3.6";
-                contextWindow = 262144;
-                input = [ "text" "image" ];
-              }
-              {
-                id = "ornith-1.5-35b";
-                contextWindow = 262144;
-                input = [ "text" "image" ];
-              }
-              {
                 id = "ornith-og";
                 contextWindow = 262144;
-              }
-              {
-                id = "ori";
-                contextWindow = 262144;
-              }
-              {
-                id = "glm-4.5-air";
-                contextWindow = 131072;
-              }
-              {
-                id = "deepseek-ocr";
-                contextWindow = 16384;
-                input = [ "text" "image" ];
               }
             ];
           };
