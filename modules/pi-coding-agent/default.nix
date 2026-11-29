@@ -162,6 +162,12 @@ in
         # llhalo.models list.
         defaultProvider = "llhalo";
         defaultModel = gufoModelName;
+        # Inkling defaults to a cheap effort: the queue rations turns on one
+        # inference unit and most turns need no deep thought. Everything else,
+        # gufo included, starts at the global "medium".
+        modelThinkingLevels = {
+          "llhalo/inkling-2-mini" = "low";
+        };
       };
       models = {
         providers = {
@@ -198,11 +204,41 @@ in
                 # The queue rations turns on one inference unit, so make the cap generous
                 # rather than polite; the agent model is the only one that writes files.
                 maxTokens = 32768;
+                # llama.cpp forwards reasoning_effort to the chat template, which
+                # lowers the thinking effort instead of switching it off -- a reply
+                # can still carry reasoning_content at "none". Same level names as
+                # Inkling; not confirmed against this engine's own docs.
+                reasoning = true;
+                thinkingLevelMap = {
+                  off = "none";
+                  minimal = "minimal";
+                  low = "low";
+                  medium = "medium";
+                  high = "high";
+                  xhigh = "xhigh";
+                  max = "max";
+                };
               }
               {
                 id = "inkling-2-mini";
                 contextWindow = 262144;
                 input = [ "text" "image" ];
+                # Thinking is on by default at effort high (level 0.9, the
+                # engine's own default). Each reasoning_effort selects the chat
+                # template's level: none 0, minimal 0.1, low 0.2, medium 0.7,
+                # high 0.9, xhigh/max 0.99. Thinking cannot be switched off --
+                # level 0 still writes a short thought -- so "off" maps to
+                # "none" and stays selectable rather than being hidden.
+                reasoning = true;
+                thinkingLevelMap = {
+                  off = "none";
+                  minimal = "minimal";
+                  low = "low";
+                  medium = "medium";
+                  high = "high";
+                  xhigh = "xhigh";
+                  max = "max";
+                };
               }
 
               # llama.cpp router presets (port 11435 behind the swap)
