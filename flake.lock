@@ -196,11 +196,11 @@
         "nixpkgs": "nixpkgs_3"
       },
       "locked": {
-        "lastModified": 1795892049,
-        "narHash": "sha256-8thypRrwsxkLWGkyRPZY8X+YE+xpGIzQy+ANBuW7ihw=",
+        "lastModified": 1795902906,
+        "narHash": "sha256-zWlMcLJIxkKtKxdBTiHLCfLJToBWYwJKlJwLuTq9YMc=",
         "owner": "cunialino",
         "repo": "myai",
-        "rev": "72d8c37f367e918832f7e5aa265c86f16e5a75e6",
+        "rev": "fc355c560667a64d5bebf7156e72ad2e510717ce",
         "type": "github"
       },
       "original": {
