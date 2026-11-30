@@ -662,6 +662,18 @@ in
         autoStart = false;
         ports = [ "8188:8188" ];
         volumes = [ "${comfyDataDir}:/data" ];
+        cmd = [
+          "python"
+          "/opt/ComfyUI/main.py"
+          "--listen"
+          "0.0.0.0"
+          "--port"
+          "8188"
+          "--base-directory"
+          "/data"
+          "--disable-async-offload"
+          "--disable-dynamic-vram"
+        ];
         extraOptions = [
           "--stop-timeout=45"
           "--device=/dev/kfd"
