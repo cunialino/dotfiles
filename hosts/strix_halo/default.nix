@@ -79,6 +79,7 @@ let
       provider = "inkling2";
       port = 8735;
       model = "${llamaModelsDir}/inkling-2-mini/Inkling-2-Mini-UD-Q4_K_XL.gguf";
+      dsparkModel = "${llamaModelsDir}/inkling-2-mini/dspark-Inkling-2-Mini-Q8_0.gguf";
       mmproj = "${llamaModelsDir}/inkling-2-mini/mmproj-Inkling-2-Mini-Q8_0.gguf";
       context = 262144;
     };
@@ -437,7 +438,9 @@ let
         wants = [ "network-online.target" ];
         startLimitIntervalSec = 300;
         startLimitBurst = 3;
-        unitConfig.ConditionPathExists = gufoTextPresets.${n}.model;
+        unitConfig.ConditionPathExists = [
+          gufoTextPresets.${n}.model
+        ] ++ lib.optionals (gufoTextPresets.${n} ? dsparkModel) [ gufoTextPresets.${n}.dsparkModel ];
         serviceConfig = {
           Type = "simple";
           User = "gufo";
@@ -467,6 +470,12 @@ let
               "mtp"
               "--mtp-model"
               gufoTextPresets.${n}.mtpModel
+            ]
+            ++ lib.optionals (gufoTextPresets.${n} ? dsparkModel) [
+              "--speculative"
+              "dspark"
+              "--dspark-model"
+              gufoTextPresets.${n}.dsparkModel
             ]
             ++ lib.optionals (gufoTextPresets.${n} ? mmproj) [
               "--mmproj"
