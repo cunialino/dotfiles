@@ -83,6 +83,15 @@ let
       mmproj = "${llamaModelsDir}/inkling-2-mini/mmproj-Inkling-2-Mini-Q8_0.gguf";
       context = 262144;
     };
+    inkling-2-mini-heretic = {
+      displayName = "Inkling 2 Mini (Heretic)";
+      provider = "inkling2";
+      port = 8736;
+      model = "${llamaModelsDir}/inkling-2-mini-heretic/Inkling-2-Mini-Heretic-UD-Q4_K_XL.gguf";
+      dsparkModel = "${llamaModelsDir}/inkling-2-mini-heretic/dspark-Inkling-2-Mini-Q8_0.gguf";
+      mmproj = "${llamaModelsDir}/inkling-2-mini-heretic/mmproj-Inkling-2-Mini-Q8_0.gguf";
+      context = 262144;
+    };
   };
   gufoTextPresetNames = builtins.attrNames gufoTextPresets;
 
@@ -197,6 +206,7 @@ let
     "ornith-og" = { gib = 48.0; loadSec = 9; };
     ws = { gib = 32.62; loadSec = 20; };
     "inkling-2-mini" = { gib = 25.0; loadSec = 6; };
+    "inkling-2-mini-heretic" = { gib = 25.0; loadSec = 6; };
     "tt" = { gib = 37.8; loadSec = 12; };
 
     "${gufoServedName}" = { gib = 96.17; loadSec = 61; };
@@ -240,7 +250,7 @@ let
   comfyuiResidencySets =
     builtins.filter (s: builtins.elem comfyuiModelId s) (poolCombinations {
       budget = comfyuiCoResidentBudgetGiB;
-      roster = [ comfyuiModelId ] ++ llamacppPresetNames ++ [ "inkling-2-mini" ];
+      roster = [ comfyuiModelId ] ++ llamacppPresetNames ++ [ "inkling-2-mini" "inkling-2-mini-heretic" ];
       maxMembers = comfyuiMaxPeers + 1;
     });
 

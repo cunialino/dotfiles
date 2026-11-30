@@ -167,6 +167,7 @@ in
         # gufo included, starts at the global "medium".
         modelThinkingLevels = {
           "llhalo/inkling-2-mini" = "low";
+          "llhalo/inkling-2-mini-heretic" = "low";
         };
       };
       models = {
@@ -241,6 +242,21 @@ in
                 };
               }
 
+              {
+                id = "inkling-2-mini-heretic";
+                contextWindow = 262144;
+                input = [ "text" "image" ];
+                reasoning = true;
+                thinkingLevelMap = {
+                  off = "none";
+                  minimal = "minimal";
+                  low = "low";
+                  medium = "medium";
+                  high = "high";
+                  xhigh = "xhigh";
+                  max = "max";
+                };
+              }
               # llama.cpp router presets (port 11435 behind the swap)
               {
                 id = "ornith-og";
