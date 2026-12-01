@@ -52,7 +52,6 @@ let
   flashNextDir = "${gufoModelsDir}/qwen3.8-flash-next-v31";
   flashNextShard1 = "${flashNextDir}/UD-Q4_K_XL/Qwen3.8-Flash-Next-UD-Q4_K_XL-00001-of-00004.gguf";
   flashNextMtp = "${flashNextDir}/MTP/mtp-Qwen3.8-Flash-Next-shared-Q8_0.gguf";
-  qImageLrDir = "${gufoModelsDir}/qwen-image-2.1-lr";
   gufo = inputs.gufo.lib.${pkgs.stdenv.hostPlatform.system}.withExtensionModules {
     extensions = [
       inputs.gufo-ext-gemma4
@@ -94,8 +93,6 @@ let
     };
   };
   gufoTextPresetNames = builtins.attrNames gufoTextPresets;
-
-  qwenImageEnabled = false;
 
   llamaCppMain = true;
 
@@ -202,7 +199,6 @@ let
     "${gufoServedName}" = { gib = 96.17; loadSec = 61; };
 
     "${comfyuiModelId}" = { gib = 25.0; loadSec = 20; };
-    "qwen-image-2.1" = { loadSec = 20; };
   };
 
   # The capacity router needs integer units; rows declare their measured
@@ -233,7 +229,6 @@ let
 
   llamaSwapPort = 11434;
   gufoLlmPort = 8732;
-  gufoImagePort = 8189;
   comfyuiPort = 8188;
 
   llamacppEnvironment = [ "LLAMA_CACHE=/var/cache/llama-cpp" "GPU_MAX_HW_QUEUES=1" ];
@@ -709,14 +704,6 @@ in
             capacities = vramCapacity comfyuiModelId;
             evict_cost = swapRowMeasured.${comfyuiModelId}.loadSec;
           };
-        }
-        // lib.optionalAttrs qwenImageEnabled {
-          "qwen-image-2.1" = {
-            name = "Qwen-Image-2.1";
-            cmd = swapUnitHolder "gufo-image.service";
-            proxy = "http://127.0.0.1:${toString gufoImagePort}";
-            checkEndpoint = "/health";
-          };
         };
 
       routing.router = {
@@ -797,39 +784,6 @@ in
       OOMScoreAdjust = -500;
       MemoryLow = "64G";
 
-      IPAddressAllow = [
-        "127.0.0.0/8"
-        "::1/128"
-      ];
-      IPAddressDeny = "any";
-    };
-    wantedBy = [ ];
-  };
-
-  systemd.services.gufo-image = {
-    description = "gufo: Qwen-Image-2.1 LoRA (served as qwen-image-2.1, OpenAI Images-compatible)";
-    after = [ "network-online.target" ];
-    wants = [ "network-online.target" ];
-    startLimitIntervalSec = 300;
-    startLimitBurst = 3;
-    unitConfig.ConditionPathExists = "${qImageLrDir}/model_index.json";
-    serviceConfig = {
-      Type = "simple";
-      User = "gufo";
-      Group = "gufo";
-      ExecStart = ''
-        ${gufo}/bin/gufo serve image \
-          --host 127.0.0.1 --port ${toString gufoImagePort} \
-          --model ${qImageLrDir} \
-          --served-model-name qwen-image-2.1
-      '';
-      KillSignal = "SIGTERM";
-      TimeoutStopSec = 120;
-      Restart = "on-failure";
-      RestartSec = 5;
-      LimitMEMLOCK = "infinity";
-      NoNewPrivileges = true;
-      PrivateTmp = true;
       IPAddressAllow = [
         "127.0.0.0/8"
         "::1/128"
