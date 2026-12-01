@@ -205,73 +205,17 @@ let
     "qwen-image-2.1" = { loadSec = 20; };
   };
 
-  llamacppCoResidentBudgetGiB = 80.0;
+  # The capacity router needs integer units; rows declare their measured
+  # footprint in MiB and the router evicts what a new request cannot fit
+  # alongside, cheapest evict_cost (reload time) first.
+  toMiB = gib: builtins.floor (gib * 1024);
 
-  comfyuiCoResidentBudgetGiB = 100.0;
+  # 115 GiB of the 124 GiB GTT aperture (gttsize=126976), leaving room for
+  # the OS and the un-metered always-on llama-decision. Flash-next (96.17)
+  # coexists with deepseek-ocr only.
+  vramPoolBudgetMiB = toMiB 115.0;
 
-  comfyuiMaxPeers = 2;
-
-  poolCombinations = { budget, roster, maxMembers ? null }:
-    let
-      gib = s: builtins.foldl' (t: n: t + swapRowMeasured.${n}.gib) 0.0 s;
-      subsets = builtins.foldl' (acc: n: acc ++ map (s: s ++ [ n ]) acc) [ [ ] ] roster;
-      fits = builtins.filter (
-        s:
-        s != [ ]
-        && gib s <= budget
-        && (maxMembers == null || builtins.length s <= maxMembers)
-      ) subsets;
-    in
-    builtins.sort (a: b: gib a > gib b) (
-      builtins.filter (
-        s: ! builtins.any (
-          o:
-          builtins.length o > builtins.length s
-          && builtins.all (x: builtins.elem x o) s
-        ) fits
-      ) fits
-    );
-
-  llamacppResidencySets = poolCombinations {
-    budget = llamacppCoResidentBudgetGiB;
-    roster = llamacppPresetNames ++ gufoTextPresetNames;
-  };
-
-  comfyuiResidencySets =
-    builtins.filter (s: builtins.elem comfyuiModelId s) (poolCombinations {
-      budget = comfyuiCoResidentBudgetGiB;
-      roster = [ comfyuiModelId ] ++ llamacppPresetNames ++ [ "ornith-og" "inkling-2-mini" "inkling-2-mini-heretic" ];
-      maxMembers = comfyuiMaxPeers + 1;
-    });
-
-  llamacppMatrixSets =
-    let
-      # "[a, b]" -> "( a & b )", single member -> bare id. Members sorted so the
-      # expression is stable when the roster order changes.
-      expr = s: if builtins.length s == 1 then builtins.head s
-        else "( ${builtins.concatStringsSep " & " (builtins.sort (a: b: a < b) s)} )";
-      setName = prefix: s: "${prefix}_${builtins.concatStringsSep "_" (builtins.sort (a: b: a < b) s)}";
-    in
-    assert builtins.length llamacppResidencySets >= 2;
-    assert comfyuiResidencySets != [ ];
-    {
-      agent = gufoServedName;
-    }
-    // lib.optionalAttrs qwenImageEnabled { image_qwen = "qwen-image-2.1"; }
-    // builtins.listToAttrs (map (s: {
-      name = setName "fits" s;
-      value = expr s;
-    }) llamacppResidencySets)
-    // builtins.listToAttrs (map (s: {
-      name = setName "image" s;
-      value = expr s;
-    }) comfyuiResidencySets);
-
-  llamacppMatrixEvictCosts = builtins.listToAttrs (map (n: {
-    name = n;
-    value = if n == gufoServedName then 200 else swapRowMeasured.${n}.loadSec;
-  }) (llamacppPresetNames ++ gufoTextPresetNames ++ [ comfyuiModelId gufoServedName ]
-    ++ lib.optionals qwenImageEnabled [ "qwen-image-2.1" ]));
+  vramCapacity = name: { vram = toMiB swapRowMeasured.${name}.gib; };
 
   llamacppUnit = name: "llama-cpp-${name}.service";
 
@@ -721,6 +665,8 @@ in
             proxy = "http://127.0.0.1:${toString p.port}";
             checkEndpoint = "/health";
             ttl = llamacppRowTtl;
+            capacities = vramCapacity name;
+            evict_cost = swapRowMeasured.${name}.loadSec;
           };
         in
         {
@@ -729,6 +675,8 @@ in
             cmd = swapUnitHolder "gufo-llm.service";
             proxy = "http://127.0.0.1:8732";
             checkEndpoint = "/health";
+            capacities = vramCapacity gufoServedName;
+            evict_cost = 200;
           };
         }
         // builtins.listToAttrs (map (n: {
@@ -743,6 +691,8 @@ in
             proxy = "http://127.0.0.1:${toString gufoTextPresets.${n}.port}";
             checkEndpoint = "/health";
             ttl = llamacppRowTtl;
+            capacities = vramCapacity n;
+            evict_cost = swapRowMeasured.${n}.loadSec;
           };
         }) gufoTextPresetNames)
         // {
@@ -756,7 +706,8 @@ in
 
             proxy = "http://127.0.0.1:${toString comfyuiPort}";
             checkEndpoint = "/system_stats";
-
+            capacities = vramCapacity comfyuiModelId;
+            evict_cost = swapRowMeasured.${comfyuiModelId}.loadSec;
           };
         }
         // lib.optionalAttrs qwenImageEnabled {
@@ -769,11 +720,8 @@ in
         };
 
       routing.router = {
-        use = "matrix";
-        settings.matrix = {
-          evict_costs = llamacppMatrixEvictCosts;
-          sets = llamacppMatrixSets;
-        };
+        use = "capacity";
+        settings.capacity.pools.vram = vramPoolBudgetMiB;
       };
 
       routing.scheduler = {
@@ -962,7 +910,7 @@ in
           model, so down means not resident. 5s interval so even the 4 s loads
           get an up sample. unit= joins
           amdgpu_process_gtt_bytes{unit=...}, the per-preset footprint the
-          matrix evict_costs are written from.
+          capacity evict_cost values are written from.
         '';
         targets = map (n: {
           addr = "127.0.0.1:${toString llamacppPresets.${n}.port}";
