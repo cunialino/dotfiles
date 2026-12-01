@@ -128,6 +128,9 @@ let
 
   llamacppRowTtl = 300;
 
+  # flash-next (~60 s load) and ComfyUI (container start) stay warm longer.
+  heavyRowTtl = 3600;
+
   llamacppSharedArgs = {
     "n-gpu-layers" = 999;
     metrics = true;
@@ -670,6 +673,7 @@ in
             cmd = swapUnitHolder "gufo-llm.service";
             proxy = "http://127.0.0.1:8732";
             checkEndpoint = "/health";
+            ttl = heavyRowTtl;
             capacities = vramCapacity gufoServedName;
             evict_cost = 200;
           };
@@ -697,6 +701,7 @@ in
 
            cmdStop = "systemctl stop podman-comfyui.service";
 
+            ttl = heavyRowTtl;
             unloadTimeout = 90;
 
             proxy = "http://127.0.0.1:${toString comfyuiPort}";
