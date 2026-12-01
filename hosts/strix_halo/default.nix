@@ -193,13 +193,13 @@ let
 
   swapRowMeasured = {
     "deepseek-ocr" = { gib = 5.14; loadSec = 4; };
-    "ornith-og" = { gib = 35.0; loadSec = 9; };
-    ws = { gib = 32.62; loadSec = 20; };
+    "ornith-og" = { gib = 45.0; loadSec = 9; };
+    ws = { gib = 35.0; loadSec = 20; };
     "inkling-2-mini" = { gib = 25.0; loadSec = 6; };
-    "inkling-2-mini-heretic" = { gib = 34.5; loadSec = 10; };
-    "tt" = { gib = 37.8; loadSec = 12; };
+    "inkling-2-mini-heretic" = { gib = 35.0; loadSec = 10; };
+    "tt" = { gib = 38.0; loadSec = 12; };
 
-    "${gufoServedName}" = { gib = 96.17; loadSec = 61; };
+    "${gufoServedName}" = { gib = 100.0; loadSec = 61; };
 
     "${comfyuiModelId}" = { gib = 25.0; loadSec = 20; };
   };
