@@ -91,6 +91,13 @@ let
       mmproj = "${llamaModelsDir}/inkling-2-mini-heretic/mmproj-Q8_0.gguf";
       context = 262144;
     };
+    hemmingway-1-heretic = {
+      displayName = "Hemmingway 1 Heretic";
+      provider = "qwen";
+      port = 8737;
+      model = "${llamaModelsDir}/hemmingway-1-heretic/Hemmingway-1-Heretic-MTP-V3-Final-Q4_K_M.gguf";
+      context = 65536;
+    };
   };
   gufoTextPresetNames = builtins.attrNames gufoTextPresets;
 
@@ -196,7 +203,8 @@ let
     "ornith-og" = { gib = 45.0; loadSec = 9; };
     ws = { gib = 35.0; loadSec = 20; };
     "inkling-2-mini" = { gib = 25.0; loadSec = 6; };
-    "inkling-2-mini-heretic" = { gib = 35.0; loadSec = 10; };
+    "inkling-2-mini-heretic" = { gib = 45.0; loadSec = 10; };
+    hemmingway-1-heretic = { gib = 40.0; loadSec = 10; };
     "tt" = { gib = 38.0; loadSec = 12; };
 
     "${gufoServedName}" = { gib = 100.0; loadSec = 61; };
