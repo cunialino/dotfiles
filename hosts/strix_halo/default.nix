@@ -706,9 +706,6 @@ in
           "${comfyuiModelId}" = {
             name = "ComfyUI";
             cmd = swapUnitHolder "podman-comfyui.service";
-
-           cmdStop = "systemctl stop podman-comfyui.service";
-
             ttl = heavyRowTtl;
             unloadTimeout = 90;
 
