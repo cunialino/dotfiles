@@ -54,11 +54,14 @@ let
   flashNextMtp = "${flashNextDir}/MTP/mtp-Qwen3.8-Flash-Next-shared-Q8_0.gguf";
   gufo = inputs.gufo.lib.${pkgs.stdenv.hostPlatform.system}.withExtensionModules {
     extensions = [
-      inputs.gufo-ext-gemma4
       (pkgs.applyPatches {
         name = "strycast-qwen35moe-gufo-extension-api03";
         src = inputs.gufo-ext-strycast;
-        patches = [ ./patches/strycast-extension-api-0.3.patch ];
+        patches = [
+          ./patches/strycast-extension-api-0.3.patch
+          ./patches/strycast-core-split-0.3.patch
+          ./patches/strycast-sha256-0.3.patch
+        ];
       })
     ];
   };
@@ -78,7 +81,7 @@ let
       provider = "inkling2";
       port = 8735;
       model = "${llamaModelsDir}/inkling-2-mini/Inkling-2-Mini-UD-Q4_K_XL.gguf";
-      dsparkModel = "${llamaModelsDir}/inkling-2-mini/dspark-Inkling-2-Mini-Q8_0.gguf";
+      dflashModel = "${llamaModelsDir}/inkling-2-mini/Inkling-2-Mini-DFlash2-Q4_K_M.gguf";
       mmproj = "${llamaModelsDir}/inkling-2-mini/mmproj-Inkling-2-Mini-Q8_0.gguf";
       context = 262144;
     };
@@ -87,7 +90,7 @@ let
       provider = "inkling2";
       port = 8736;
       model = "${llamaModelsDir}/inkling-2-mini-heretic/Inkling-2-Mini-Heretic.Q8_0.gguf";
-      dsparkModel = "${llamaModelsDir}/inkling-2-mini-heretic/dspark-Inkling-2-Mini-Q8_0.gguf";
+      dflashModel = "${llamaModelsDir}/inkling-2-mini-heretic/Inkling-2-Mini-DFlash2-Q4_K_M.gguf";
       mmproj = "${llamaModelsDir}/inkling-2-mini-heretic/mmproj-Q8_0.gguf";
       context = 262144;
     };
@@ -340,7 +343,7 @@ let
         startLimitBurst = 3;
         unitConfig.ConditionPathExists = [
           gufoTextPresets.${n}.model
-        ] ++ lib.optionals (gufoTextPresets.${n} ? dsparkModel) [ gufoTextPresets.${n}.dsparkModel ];
+        ] ++ lib.optionals (gufoTextPresets.${n} ? dflashModel) [ gufoTextPresets.${n}.dflashModel ];
         serviceConfig = {
           Type = "simple";
           User = "gufo";
@@ -371,11 +374,11 @@ let
               "--mtp-model"
               gufoTextPresets.${n}.mtpModel
             ]
-            ++ lib.optionals (gufoTextPresets.${n} ? dsparkModel) [
+            ++ lib.optionals (gufoTextPresets.${n} ? dflashModel) [
               "--speculative"
-              "dspark"
-              "--dspark-model"
-              gufoTextPresets.${n}.dsparkModel
+              "dflash2"
+              "--dflash-model"
+              gufoTextPresets.${n}.dflashModel
             ]
             ++ lib.optionals (gufoTextPresets.${n} ? mmproj) [
               "--mmproj"

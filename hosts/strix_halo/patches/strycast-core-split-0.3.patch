@@ -1,0 +1,40 @@
+Upstream: https://github.com/slimsami/strycast-qwen35moe-gufo-extension (main f9ec8b0)
+
+gufo #1574 split src/core into protocol/formats/runtime/platform layers and moved
+QuantizedBlockElements, QuantizedRowBytes and EncodedSizeBytes from gufo::quant to
+gufo::core, beside GgmlType (gufo's include/gufo/ext/changes/0.3/core-split-layers.md).
+Strycast mirrors every gufo namespace into its own in q35/ns.hpp, so its kernels'
+strycast::quant::Quantized* calls stopped resolving: 14 errors across the HIP
+gemm/gemv kernels. Re-exporting the three names where gufo now declares them keeps
+the mirror intact and touches no kernel. Still broken upstream at 6638f3f
+(v0.37.0-strycast.2), so this cannot be fixed by a rev bump.
+
+diff --git a/q35/ns.hpp b/q35/ns.hpp
+index 10eee4d..d42b7f3 100644
+--- a/q35/ns.hpp
++++ b/q35/ns.hpp
+@@ -5,6 +5,8 @@
+ // namespace that mirrors a Gufo one also sees Gufo's names, so core types
+ // such as hip::HipBuffer or ext::TextModelRunner still name Gufo's.
+ 
++#include <gufo/ext/gguf_reader.hpp>
++
+ namespace gufo {}
+ namespace gufo::cache {}
+ namespace gufo::core { class GgufReader; }
+@@ -28,7 +30,14 @@ namespace strycast::hip { using namespace ::gufo::hip; }
+ namespace strycast::hip::detail { using namespace ::gufo::hip::detail; }
+ namespace strycast::json { using namespace ::gufo::json; }
+ namespace strycast::platform { using namespace ::gufo::platform; }
+-namespace strycast::quant { using namespace ::gufo::quant; }
++// gufo #1574 moved QuantizedBlockElements, QuantizedRowBytes and
++// EncodedSizeBytes out of gufo::quant into gufo::core, beside GgmlType.
++namespace strycast::quant {
++using namespace ::gufo::quant;
++using ::gufo::core::EncodedSizeBytes;
++using ::gufo::core::QuantizedBlockElements;
++using ::gufo::core::QuantizedRowBytes;
++}
+ namespace strycast::sampling { using namespace ::gufo::sampling; }
+ namespace strycast::server { using namespace ::gufo::server; }
+ namespace strycast::speculative { using namespace ::gufo::speculative; }

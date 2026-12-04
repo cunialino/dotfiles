@@ -34,10 +34,11 @@
     # ROCm dependency it needs is already on cache.nixos.org -- so it does not put
     # a torch-shaped compile between us and a working system.
     gufo.url = "github:gufo-org/gufo";
-    gufo-ext-gemma4 = {
-      url = "github:franzmoca/gemma4-gufo-extension/8dcfdbb8fe75cc98e4f44cf739bbb3b49ea41207";
-      flake = false;
-    };
+    # gemma4 (franzmoca/gemma4-gufo-extension) dropped on 2026-12-04: it still
+    # reaches for gufo::quant::Quantized* and <openssl/evp.h>, both gone from the
+    # 0.3 SDK since gufo #1574, so it no longer compiles against gufo. Nothing
+    # served here used it -- Gemma-4 runs under llama-swap. Re-add once the
+    # extension tracks the split core headers.
     gufo-ext-strycast = {
       url = "github:slimsami/strycast-qwen35moe-gufo-extension/f9ec8b087f195f7aa7d2eaac647c9ec8fdd8a27c";
       flake = false;

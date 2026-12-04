@@ -83,33 +83,16 @@
         "rust-overlay": "rust-overlay"
       },
       "locked": {
-        "lastModified": 1795871717,
-        "narHash": "sha256-jFzlVlhwEz9+mp5o/28vFfBEbx4yg6HpvkOTRhjlwv8=",
+        "lastModified": 1796390403,
+        "narHash": "sha256-ACrarGoSLHbd0D2yi152nEAJdUZLWFhdvevkRuHrT+0=",
         "owner": "gufo-org",
         "repo": "gufo",
-        "rev": "5347f9c2a9520050a2f1360bcdc2a9d517d8218f",
+        "rev": "816c2f8a698f787b4bbdb8d928add81c500f1dc9",
         "type": "github"
       },
       "original": {
         "owner": "gufo-org",
         "repo": "gufo",
-        "type": "github"
-      }
-    },
-    "gufo-ext-gemma4": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1794932075,
-        "narHash": "sha256-RWhZf1ZDFpSpPvmNdRR8XsW4vnEmqsipXI6VyXxlCYE=",
-        "owner": "franzmoca",
-        "repo": "gemma4-gufo-extension",
-        "rev": "8dcfdbb8fe75cc98e4f44cf739bbb3b49ea41207",
-        "type": "github"
-      },
-      "original": {
-        "owner": "franzmoca",
-        "repo": "gemma4-gufo-extension",
-        "rev": "8dcfdbb8fe75cc98e4f44cf739bbb3b49ea41207",
         "type": "github"
       }
     },
@@ -355,7 +338,6 @@
       "inputs": {
         "catppuccin": "catppuccin",
         "gufo": "gufo",
-        "gufo-ext-gemma4": "gufo-ext-gemma4",
         "gufo-ext-strycast": "gufo-ext-strycast",
         "home-manager": "home-manager",
         "llama-cpp": "llama-cpp",

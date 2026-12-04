@@ -1,0 +1,64 @@
+Upstream: https://github.com/slimsami/strycast-qwen35moe-gufo-extension (main f9ec8b0)
+
+gufo stopped handing OpenSSL to extensions: gufo_ext_core dropped OpenSSL::Crypto
+and the SDK no longer looks for OpenSSL, so strycast's q35/family/vision/encoder.hip
+fails on <openssl/evp.h> (gufo's include/gufo/ext/changes/0.3/sha256-without-openssl.md).
+The file is a copy of gufo's own qwen vision encoder, which now fingerprints the
+projector with crypto::Sha256Hasher from <gufo/ext/sha256.hpp> -- the replacement
+here is gufo's version verbatim, reached through strycast's strycast::crypto mirror.
+Same break in gemma4, which we no longer build. Still broken upstream at 6638f3f
+(v0.37.0-strycast.2).
+
+diff --git a/q35/family/vision/encoder.hip b/q35/family/vision/encoder.hip
+index 6b6c89b..d9ebeaa 100644
+--- a/q35/family/vision/encoder.hip
++++ b/q35/family/vision/encoder.hip
+@@ -2,7 +2,6 @@
+ #include <hip/hip_bfloat16.h>
+ #include <hip/hip_runtime.h>
+ #include <hipblas/hipblas.h>
+-#include <openssl/evp.h>
+ 
+ #include <algorithm>
+ #include <array>
+@@ -21,6 +20,7 @@
+ #include <gufo/ext/experimental/host_allocations.hpp>
+ #include <gufo/ext/experimental/managed_alloc.hpp>
+ #include <gufo/ext/host.hpp>
++#include <gufo/ext/sha256.hpp>
+ #include "q35/family/kernels/ops/gemm.hpp"
+ #include "q35/family/vision/encoder.hpp"
+ 
+@@ -576,27 +576,14 @@ std::shared_ptr<Encoder> Encoder::Open(const std::filesystem::path& target,
+ }
+ const std::string& Encoder::identity() const {
+   std::call_once(impl_->identity_once, [&] {
+-    // Hash the complete projector once. OpenSSL uses the CPU's SHA
++    // Hash the complete projector once. The hasher uses the CPU's SHA
+     // instructions, avoiding seconds of scalar hashing on the first image.
+-    const std::unique_ptr<EVP_MD_CTX, decltype(&EVP_MD_CTX_free)> hash(
+-        EVP_MD_CTX_new(), EVP_MD_CTX_free);
+-    if (!hash || EVP_DigestInit_ex(hash.get(), EVP_sha256(), nullptr) != 1)
+-      throw std::runtime_error("cannot initialize vision fingerprint");
++    crypto::Sha256Hasher hash;
+     for (const auto& region : impl_->reader->GetMappedRegions()) {
+-      if (EVP_DigestUpdate(hash.get(), region.data, region.size) != 1)
+-        throw std::runtime_error("cannot hash vision projector");
+-    }
+-    std::array<unsigned char, 32> digest{};
+-    unsigned length = 0;
+-    if (EVP_DigestFinal_ex(hash.get(), digest.data(), &length) != 1 ||
+-        length != digest.size())
+-      throw std::runtime_error("cannot finish vision fingerprint");
+-    constexpr std::string_view hex = "0123456789abcdef";
+-    impl_->identity.reserve(digest.size() * 2);
+-    for (const auto byte : digest) {
+-      impl_->identity.push_back(hex[byte >> 4]);
+-      impl_->identity.push_back(hex[byte & 15]);
++      hash.Update(std::span(static_cast<const std::uint8_t*>(region.data),
++                            region.size));
+     }
++    impl_->identity = hash.FinishHex();
+   });
+   return impl_->identity;
+ }
