@@ -220,6 +220,25 @@ in
                   max = "max";
                 };
               }
+              # gufo (port 8738 behind the swap)
+              {
+                id = "qwen4-35b-a3b";
+                contextWindow = 262144;
+                input = [ "text" "image" ]; # mmproj-BF16.gguf
+                maxTokens = 32768;
+                # gufo parses minimal|low|medium|high|xhigh|max and ignores anything
+                # else, so "off" leaves the effort at the engine's default.
+                reasoning = true;
+                thinkingLevelMap = {
+                  off = "none";
+                  minimal = "minimal";
+                  low = "low";
+                  medium = "medium";
+                  high = "high";
+                  xhigh = "xhigh";
+                  max = "max";
+                };
+              }
               {
                 id = "inkling-2-mini";
                 contextWindow = 262144;

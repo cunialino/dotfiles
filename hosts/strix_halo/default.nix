@@ -101,6 +101,16 @@ let
       model = "${llamaModelsDir}/hemmingway-1-heretic/Hemmingway-1-Heretic-MTP-V3-Final-Q4_K_M.gguf";
       context = 65536;
     };
+    qwen4-35b-a3b = {
+      displayName = "Qwen4 35B-A3B";
+      provider = "qwen4_35b_a3b";
+      port = 8738;
+      model =
+        "${gufoModelsDir}/qwen4-35b-a3b/UD-Q4_K_XL/Qwen4-35B-A3B-UD-Q4_K_XL-00001-of-00002.gguf";
+      mtpModel = "${gufoModelsDir}/qwen4-35b-a3b/MTP/mtp-Qwen4-35B-A3B-Q8_0.gguf";
+      mmproj = "${gufoModelsDir}/qwen4-35b-a3b/mmproj-BF16.gguf";
+      context = 262144;
+    };
   };
   gufoTextPresetNames = builtins.attrNames gufoTextPresets;
 
@@ -208,6 +218,11 @@ let
     "inkling-2-mini" = { gib = 25.0; loadSec = 6; };
     "inkling-2-mini-heretic" = { gib = 45.0; loadSec = 10; };
     hemmingway-1-heretic = { gib = 40.0; loadSec = 10; };
+
+    # Weights + mmproj + MTP is 36.4 GiB on disk; not yet resident, so this row is
+    # arithmetic rather than measurement. Re-read it off
+    # amdgpu_process_gtt_bytes{service="gufo-qwen4-35b-a3b.service"} after the first load.
+    "qwen4-35b-a3b" = { gib = 44.0; loadSec = 12; };
     "tt" = { gib = 38.0; loadSec = 12; };
 
     "${gufoServedName}" = { gib = 100.0; loadSec = 61; };
