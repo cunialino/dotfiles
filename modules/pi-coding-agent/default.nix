@@ -9,11 +9,12 @@ let
 
   jsonFormat = pkgs.formats.json { };
 
-  # llama-swap model ID for the gufo Qwen3.8 Flash-Next unit (a real entry, not an
-  # alias -- aliases get no display name of their own and clutter /v1/models). The
-  # agent talks to the swap only; the swap decides which backend answers and
-  # unloads the others.
-  gufoModelName = "qwen3.8-flash-next";
+  # llama-swap model IDs for the two gufo units (real entries, not aliases --
+  # aliases get no display name of their own and clutter /v1/models). The agent
+  # talks to the swap only; the swap decides which backend answers and unloads
+  # the others.
+  flashModelName = "qwen3.8-flash-next";
+  defaultModelName = "qwen4-35b-a3b";
 
   # The guard is a single-file Pi extension whose settings are baked in at build
   # time: herdr and civetta start pi without the environment a shell would carry,
@@ -161,7 +162,7 @@ in
         # available" -- here that means whichever entry happens to lead the
         # llhalo.models list.
         defaultProvider = "llhalo";
-        defaultModel = gufoModelName;
+        defaultModel = defaultModelName;
         # Inkling defaults to a cheap effort: the queue rations turns on one
         # inference unit and most turns need no deep thought. Everything else,
         # gufo included, starts at the global "medium".
@@ -191,9 +192,9 @@ in
             apiKey = "not-needed";
             api = "openai-completions";
             models = [
-              # gufo (port 8732 behind the swap) -- the default, see settings.model
+              # gufo (port 8732 behind the swap)
               {
-                id = gufoModelName;
+                id = flashModelName;
                 contextWindow = 262144;
                 input = [ "text" "image" ]; # mmproj-BF16.gguf
                 # pi sends max_tokens from this field and falls back to 16384 when it is
@@ -220,9 +221,9 @@ in
                   max = "max";
                 };
               }
-              # gufo (port 8738 behind the swap)
+              # gufo (port 8738 behind the swap) -- the default, see settings.defaultModel
               {
-                id = "qwen4-35b-a3b";
+                id = defaultModelName;
                 contextWindow = 262144;
                 input = [ "text" "image" ]; # mmproj-BF16.gguf
                 maxTokens = 32768;
