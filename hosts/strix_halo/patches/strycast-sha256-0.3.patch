@@ -1,13 +1,9 @@
 Upstream: https://github.com/slimsami/strycast-qwen35moe-gufo-extension (main f9ec8b0)
 
-gufo stopped handing OpenSSL to extensions: gufo_ext_core dropped OpenSSL::Crypto
-and the SDK no longer looks for OpenSSL, so strycast's q35/family/vision/encoder.hip
-fails on <openssl/evp.h> (gufo's include/gufo/ext/changes/0.3/sha256-without-openssl.md).
-The file is a copy of gufo's own qwen vision encoder, which now fingerprints the
-projector with crypto::Sha256Hasher from <gufo/ext/sha256.hpp> -- the replacement
-here is gufo's version verbatim, reached through strycast's strycast::crypto mirror.
-Same break in gemma4, which we no longer build. Still broken upstream at 6638f3f
-(v0.37.0-strycast.2).
+gufo's 0.3 SDK stopped handing OpenSSL to extensions, so encoder.hip fails on
+<openssl/evp.h>. The file is a copy of gufo's qwen vision encoder, which now
+fingerprints the projector with crypto::Sha256Hasher -- same replacement here.
+Still broken upstream at 6638f3f.
 
 diff --git a/q35/family/vision/encoder.hip b/q35/family/vision/encoder.hip
 index 6b6c89b..d9ebeaa 100644

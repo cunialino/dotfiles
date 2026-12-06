@@ -1,13 +1,9 @@
 Upstream: https://github.com/slimsami/strycast-qwen35moe-gufo-extension (main f9ec8b0)
 
-gufo #1574 split src/core into protocol/formats/runtime/platform layers and moved
-QuantizedBlockElements, QuantizedRowBytes and EncodedSizeBytes from gufo::quant to
-gufo::core, beside GgmlType (gufo's include/gufo/ext/changes/0.3/core-split-layers.md).
-Strycast mirrors every gufo namespace into its own in q35/ns.hpp, so its kernels'
-strycast::quant::Quantized* calls stopped resolving: 14 errors across the HIP
-gemm/gemv kernels. Re-exporting the three names where gufo now declares them keeps
-the mirror intact and touches no kernel. Still broken upstream at 6638f3f
-(v0.37.0-strycast.2), so this cannot be fixed by a rev bump.
+gufo #1574 moved QuantizedBlockElements, QuantizedRowBytes and EncodedSizeBytes from
+gufo::quant to gufo::core. Strycast mirrors every gufo namespace in q35/ns.hpp, so its
+kernels' strycast::quant::Quantized* calls stopped resolving. Re-export the three
+names where gufo now declares them. Still broken upstream at 6638f3f.
 
 diff --git a/q35/ns.hpp b/q35/ns.hpp
 index 10eee4d..d42b7f3 100644
