@@ -111,6 +111,18 @@ let
       mmproj = "${gufoModelsDir}/qwen4-35b-a3b/mmproj-BF16.gguf";
       context = 262144;
     };
+    # Same quant as above with 49 refusal tensors ablated (OS-Software heretic
+    # v2). No mtpModel: the head was trained against stock weights and the edit
+    # touches layers 18-39, so speculative MTP is off until verified.
+    qwen4-35b-a3b-heretic = {
+      displayName = "Qwen4 35B-A3B Heretic";
+      provider = "qwen4_35b_a3b";
+      port = 8739;
+      model =
+        "${gufoModelsDir}/qwen4-35b-a3b-heretic-v2/Qwen4-35B-A3B-Uncensored-Heretic-v2-UD-Q4_K_XL-00001-of-00002.gguf";
+      mmproj = "${gufoModelsDir}/qwen4-35b-a3b/mmproj-BF16.gguf";
+      context = 262144;
+    };
   };
   gufoTextPresetNames = builtins.attrNames gufoTextPresets;
 
@@ -223,6 +235,9 @@ let
     # arithmetic rather than measurement. Re-read it off
     # amdgpu_process_gtt_bytes{service="gufo-qwen4-35b-a3b.service"} after the first load.
     "qwen4-35b-a3b" = { gib = 44.0; loadSec = 12; };
+    # 36.2 GiB of shards minus MTP; arithmetic like the row above until read off
+    # amdgpu_process_gtt_bytes{service="gufo-qwen4-35b-a3b-heretic.service"}.
+    "qwen4-35b-a3b-heretic" = { gib = 38.0; loadSec = 12; };
     "tt" = { gib = 38.0; loadSec = 12; };
 
     "${gufoServedName}" = { gib = 100.0; loadSec = 61; };
