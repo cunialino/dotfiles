@@ -232,8 +232,28 @@ let
 
   # The capacity router needs integer units; rows declare their measured
   # footprint in MiB and the router evicts what a new request cannot fit
-  # alongside, cheapest evict_cost (reload time) first.
+  # alongside, cheapest evict_cost first.
   toMiB = gib: builtins.floor (gib * 1024);
+
+  # Eviction order of survival, highest evict_cost first. Unlisted rows keep
+  # their measured reload time as cost (max 12 s), so every listed row outlives
+  # every unlisted one and the gaps only order the list among themselves.
+  evictSurvivalOrder = [
+    gufoServedName
+    "qwen4-35b-a3b"
+    comfyuiModelId
+    "ws"
+    "hemmingway-1-heretic"
+  ];
+
+  evictCostFor = name:
+    let
+      rank = lib.lists.findFirstIndex (n: n == name) null evictSurvivalOrder;
+    in
+    if rank == null then
+      swapRowMeasured.${name}.loadSec
+    else
+      1000 - 10 * rank;
 
   # 115 GiB of the 124 GiB GTT aperture (gttsize=126976), leaving room for
   # the OS and the un-metered always-on llama-decision. Flash-next (96.17)
@@ -690,7 +710,7 @@ in
             checkEndpoint = "/health";
             ttl = llamacppRowTtl;
             capacities = vramCapacity name;
-            evict_cost = swapRowMeasured.${name}.loadSec;
+            evict_cost = evictCostFor name;
           };
         in
         {
@@ -701,7 +721,7 @@ in
             checkEndpoint = "/health";
             ttl = heavyRowTtl;
             capacities = vramCapacity gufoServedName;
-            evict_cost = 200;
+            evict_cost = evictCostFor gufoServedName;
           };
         }
         // builtins.listToAttrs (map (n: {
@@ -717,7 +737,7 @@ in
             checkEndpoint = "/health";
             ttl = llamacppRowTtl;
             capacities = vramCapacity n;
-            evict_cost = swapRowMeasured.${n}.loadSec;
+            evict_cost = evictCostFor n;
           };
         }) gufoTextPresetNames)
         // {
@@ -730,7 +750,7 @@ in
             proxy = "http://127.0.0.1:${toString comfyuiPort}";
             checkEndpoint = "/system_stats";
             capacities = vramCapacity comfyuiModelId;
-            evict_cost = swapRowMeasured.${comfyuiModelId}.loadSec;
+            evict_cost = evictCostFor comfyuiModelId;
           };
         };
 
