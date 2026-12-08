@@ -219,6 +219,16 @@ let
         "top-p" = 0.92;
       };
     };
+
+    mm = {
+      displayName = "Mm";
+      port = 11449;
+      args = {
+        model = "${llamaModelsDir}/mm/mm-Q4_K_M.gguf";
+        mmproj = "${llamaModelsDir}/mm/mmproj-BF16.gguf";
+        "ctx-size" = 262144;
+      };
+    };
   };
 
   llamacppPresetNames = builtins.attrNames llamacppPresets;
@@ -239,6 +249,9 @@ let
     # amdgpu_process_gtt_bytes{service="gufo-qwen4-35b-a3b-heretic.service"}.
     "qwen4-35b-a3b-heretic" = { gib = 38.0; loadSec = 12; };
     "tt" = { gib = 38.0; loadSec = 12; };
+    # 16.1 GiB weights + 1.1 GiB mmproj, same ctx and parallel as tt; arithmetic
+    # until read off amdgpu_process_gtt_bytes{unit="llama-cpp-mm.service"}.
+    mm = { gib = 34.0; loadSec = 12; };
 
     "${gufoServedName}" = { gib = 100.0; loadSec = 61; };
 
