@@ -84,14 +84,6 @@ in
       };
 
     };
-    # This part here is needed to skip tailscale routing table
-    networking.localCommands = ''
-      ${pkgs.iproute2}/bin/ip rule add to 10.42.0.0/16 lookup main priority 2500 || true
-      ${pkgs.iproute2}/bin/ip rule add to 10.43.0.0/16 lookup main priority 2501 || true
-      ${pkgs.iproute2}/bin/ip rule add from 10.42.0.0/16 lookup main priority 2502 || true
-      ${pkgs.iproute2}/bin/ip rule add from 192.168.0.0/24 lookup main priority 2503 || true
-
-    '';
     services.pipewire = {
       enable = true;
       alsa.enable = true;
