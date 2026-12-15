@@ -72,6 +72,8 @@ in
     boot.initrd.supportedFilesystems = filesystems;
     boot.supportedFilesystems = filesystems;
 
+    networking.nftables.enable = true;
+
     networking.firewall = {
       enable = true;
       allowedTCPPorts = [ ];
