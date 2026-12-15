@@ -163,6 +163,13 @@ in
         "lxc*"
         "cilium_*"
       ];
+
+      # Cilium marks FQDN-proxy DNS 0x200 and policy-routes it via table 2004
+      # (dev lo); the mark-aware rpfilter check would drop it in PREROUTING,
+      # so toFQDNs lookups never reach the dnsproxy. Exempt just that mark.
+      extraReversePathFilterRules = ''
+        meta mark 0x200 accept comment "cilium to-proxy dnsproxy"
+      '';
     };
 
     environment.etc."k3s-resolv.conf".text = ''
