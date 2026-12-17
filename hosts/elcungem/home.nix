@@ -12,6 +12,10 @@
   ];
 
   config = {
+    # hm evaluates its own pkgs, so the NixOS-level overlay in flake.nix does
+    # not reach it; the gui module's swayfx needs the libinput-1.32 patch too.
+    nixpkgs.overlays = [ (import ../../overlays) ];
+
     modules = {
       nvim.enable = true;
       core.enable = true;
