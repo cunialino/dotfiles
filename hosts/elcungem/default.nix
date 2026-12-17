@@ -94,6 +94,18 @@ in
       enable = true;
     };
 
+    # tailscaled >= 1.98 writes net.ipv4.conf.all.src_valid_mark=1 so the
+    # kernel folds fwmark into reverse-path source validation. Cilium marks
+    # FQDN-proxy traffic 0x200 and routes that mark to a "local dev lo" table,
+    # so with the sysctl on, every reverse lookup for those packets resolves to
+    # RTN_LOCAL on a veth with accept_local=0 and the kernel drops them as
+    # IP_LOCAL_SOURCE. It is silent: no counter, no log, no ICMP. The visible
+    # symptom is only that toFQDN policies stop matching on this node.
+    # cilium/cilium#48706, tailscale/tailscale#19796
+    systemd.services.tailscaled.serviceConfig.Environment = [
+      "TS_DEBUG_DISABLE_SRC_VALID_MARK=1"
+    ];
+
     services.chrony = {
       enable = true;
       # List your upstream pools
